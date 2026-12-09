@@ -1,0 +1,116 @@
+{
+  "clauses": [
+    {
+      "excerpt": "The carrier \\(L\\) is nonempty. The meet maps \\(L\\times L\\) to \\(L\\) and is idempotent, commutative, and associative. The hyperjoin takes nonempty subset values",
+      "id": "carrier-and-operations",
+      "lean_fragment": "structure NayakBirkhoff.StrongJoinHyperlattice (α : Type*) where\n  nonempty : Nonempty α\n  meet : α → α → α\n  hjoin : α → α → Set α\n  hjoin_nonempty : ∀ x y, (hjoin x y).Nonempty",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The meet maps \\(L\\times L\\) to \\(L\\) and is idempotent, commutative, and associative. The hyperjoin takes nonempty subset values and is commutative and associative, using the extension \\(A\\diamond B=\\bigcup_{a\\in A,\\,b\\in B}(a\\diamond b)\\) and identifying an element argument with its singleton.",
+      "id": "operation-laws-and-extension",
+      "lean_fragment": "def NayakBirkhoff.hyperExtend {α : Type*} (j : α → α → Set α) (A B : Set α) : Set α :=\n  {w | ∃ x ∈ A, ∃ y ∈ B, w ∈ j x y}\n\n/-- Definition 1.2 with the set extensions made explicit. -/\nstructure NayakBirkhoff.StrongJoinHyperlattice (α : Type*) where\n  nonempty : Nonempty α\n  meet : α → α → α\n  hjoin : α → α → Set α\n  hjoin_nonempty : ∀ x y, (hjoin x y).Nonempty\n  meet_idem : ∀ x, meet x x = x\n  hjoin_diag : ∀ x, x ∈ hjoin x x\n  meet_assoc : ∀ x y z, meet (meet x y) z = meet x (meet y z)\n  hjoin_assoc : ∀ x y z, NayakBirkhoff.hyperExtend hjoin (hjoin x y) {z} =\n    NayakBirkhoff.hyperExtend hjoin {x} (hjoin y z)\n  meet_comm : ∀ x y, meet x y = meet y x\n  hjoin_comm : ∀ x y, hjoin x y = hjoin y x",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The diagonal law, both absorption laws, and the strong axiom hold for all \\(x,y\\in L\\).\n\\[\nx\\in x\\diamond x,\\qquad\n(\\exists t\\in x\\diamond y,\\ x\\wedge t=x),\\qquad\nx\\in x\\diamond(x\\wedge y),\\qquad\ny\\in x\\diamond y\\ \\Longrightarrow\\ x\\wedge y=x.",
+      "id": "absorption-and-strength",
+      "lean_fragment": "hjoin_diag : ∀ x, x ∈ hjoin x x\n  meet_assoc : ∀ x y z, meet (meet x y) z = meet x (meet y z)\n  hjoin_assoc : ∀ x y z, NayakBirkhoff.hyperExtend hjoin (hjoin x y) {z} =\n    NayakBirkhoff.hyperExtend hjoin {x} (hjoin y z)\n  meet_comm : ∀ x y, meet x y = meet y x\n  hjoin_comm : ∀ x y, hjoin x y = hjoin y x\n  absorb_meet : ∀ x y, x ∈ Set.image2 meet {x} (hjoin x y)\n  absorb_hjoin : ∀ x y, x ∈ hjoin x (meet x y)\n  strong : ∀ x y, y ∈ hjoin x y → meet x y = x",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write \\(x\\preceq y\\) when \\(x\\wedge y=x\\), or equivalently when \\(y\\in x\\diamond y\\).",
+      "id": "carrier-order",
+      "lean_fragment": "def NayakBirkhoff.StrongJoinHyperlattice.meetOrder {α : Type*}\n    (H : NayakBirkhoff.StrongJoinHyperlattice α) : PartialOrder α where\n  le x y := H.meet x y = x\n  le_refl := H.meet_idem\n  le_trans x y z hxy hyz := by\n    change H.meet x y = x at hxy\n    change H.meet y z = y at hyz\n    calc\n      H.meet x z = H.meet (H.meet x y) z := by rw [hxy]\n      _ = H.meet x (H.meet y z) := H.meet_assoc x y z\n      _ = x := by rw [hyz, hxy]\n  le_antisymm x y hxy hyx := by\n    change H.meet x y = x at hxy\n    change H.meet y x = y at hyx\n    exact hxy.symm.trans ((H.meet_comm x y).trans hyx)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let \\(\\mathrm{CS}(L)\\) be the family of nonempty subsets \\(S\\subseteq L\\) such that for every \\(x,y\\in S\\), one has \\(x\\wedge y\\in S\\) and \\(x\\diamond y\\subseteq S\\), and every \\(z\\in L\\) with \\(x\\preceq z\\preceq y\\) belongs to \\(S\\).",
+      "id": "convex-subhyperlattices",
+      "lean_fragment": "def NayakBirkhoff.CS {α : Type*} (H : NayakBirkhoff.StrongJoinHyperlattice α) : Type* :=\n  letI := H.meetOrder\n  {S : Set α // S.Nonempty ∧\n    (∀ x ∈ S, ∀ y ∈ S, H.meet x y ∈ S ∧ H.hjoin x y ⊆ S) ∧ Set.OrdConnected S}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For \\(A,B\\in\\mathrm{CS}(L)\\), the Birkhoff order is\n\\[\nA\\le_b B\\quad\\Longleftrightarrow\\quad\n(\\forall a\\in A\\;\\exists b\\in B,\\ a\\preceq b)\\ \\land\\\n(\\forall b\\in B\\;\\exists a\\in A,\\ a\\preceq b).\n\\]",
+      "id": "birkhoff-order",
+      "lean_fragment": "def NayakBirkhoff.birkhoffLE {α : Type*} (H : NayakBirkhoff.StrongJoinHyperlattice α) (A B : NayakBirkhoff.CS H) : Prop :=\n  letI := H.meetOrder\n  (∀ a ∈ A.val, ∃ b ∈ B.val, a ≤ b) ∧\n  (∀ b ∈ B.val, ∃ a ∈ A.val, a ≤ b)\n\n/-- The partial order of Proposition 3.1, derived from the original axioms. -/\ndef NayakBirkhoff.birkhoffOrder {α : Type*} (H : NayakBirkhoff.StrongJoinHyperlattice α) :\n    PartialOrder (NayakBirkhoff.CS H) where\n  le := NayakBirkhoff.birkhoffLE H\n  le_refl A := by\n    letI := H.meetOrder\n    change NayakBirkhoff.birkhoffLE H A A\n    exact ⟨fun a ha => ⟨a, ha, le_rfl⟩, fun a ha => ⟨a, ha, le_rfl⟩⟩\n  le_trans A B C hAB hBC := by\n    letI := H.meetOrder\n    change NayakBirkhoff.birkhoffLE H A B at hAB\n    change NayakBirkhoff.birkhoffLE H B C at hBC\n    change NayakBirkhoff.birkhoffLE H A C\n    constructor\n    · intro a ha\n      obtain ⟨b, hb, hab⟩ := hAB.1 a ha\n      obtain ⟨c, hc, hbc⟩ := hBC.1 b hb\n      exact ⟨c, hc, le_trans hab hbc⟩\n    · intro c hc\n      obtain ⟨b, hb, hbc⟩ := hBC.2 c hc\n      obtain ⟨a, ha, hab⟩ := hAB.2 b hb\n      exact ⟨a, ha, le_trans hab hbc⟩\n  le_antisymm A B hAB hBA := by\n    letI := H.meetOrder\n    change NayakBirkhoff.birkhoffLE H A B at hAB\n    change NayakBirkhoff.birkhoffLE H B A at hBA\n    apply Subtype.ext\n    apply Set.ext\n    intro x\n    constructor\n    · intro hx\n      obtain ⟨l, hl, hlx⟩ := hBA.2 x hx\n      obtain ⟨r, hr, hxr⟩ := hAB.1 x hx\n      exact B.property.2.2.out hl hr ⟨hlx, hxr⟩\n    · intro hx\n      obtain ⟨l, hl, hlx⟩ := hAB.2 x hx\n      obtain ⟨r, hr, hxr⟩ := hBA.1 x hx\n      exact A.property.2.2.out hl hr ⟨hlx, hxr⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The conjecture asserts that for every strong join hyperlattice \\(L\\), the poset \\((\\mathrm{CS}(L),\\le_b)\\) is a lattice. Thus each pair in \\(\\mathrm{CS}(L)\\) must have both a greatest lower bound and a least upper bound in this order.",
+      "id": "pairwise-lattice-property",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (α : Type) (H : NayakBirkhoff.StrongJoinHyperlattice α),\n    letI := NayakBirkhoff.birkhoffOrder H\n    ∀ X Y : NayakBirkhoff.CS H,\n      (∃ M, IsGLB ({X, Y} : Set (NayakBirkhoff.CS H)) M) ∧\n      (∃ J, IsLUB ({X, Y} : Set (NayakBirkhoff.CS H)) J)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-639efeab0aaae4a281be872be7e849221b39bec8",
+  "reading": {
+    "en": {
+      "contribution": "The target represents the strong join hyperlattice axioms, the nonempty convex subhyperlattices and the Birkhoff comparison. It states the positive conjecture as existence of both extremal bounds for every pair in the derived order.",
+      "credit": "N Aishwarya Nayak, Bhargava K, Pallavi Panjarike, Kuncham Syam Prasad, Tapatee Sahoo, and Harikrishnan Panackal state the conjecture in arXiv:2611.10526v1, §5, printed p. 20. The paper establishes the P-hyperlattice case. The fixed TrureTuring declaration supplies the later disproof.",
+      "motivation": "Corollary 3.10 gives pairwise meets and joins for convex subhyperlattices of a P-hyperlattice under the Birkhoff order. Section 5 asks whether the strong join hyperlattice axioms suffice for the same property.",
+      "statement": "Let \\(L\\) be a strong join hyperlattice with meet \\(\\wedge\\) and hyperjoin \\(\\diamond\\). Write \\(x\\preceq y\\) when \\(x\\wedge y=x\\), or equivalently when \\(y\\in x\\diamond y\\). Let \\(\\mathrm{CS}(L)\\) be the family of nonempty subsets \\(S\\subseteq L\\) such that for every \\(x,y\\in S\\), one has \\(x\\wedge y\\in S\\) and \\(x\\diamond y\\subseteq S\\), and every \\(z\\in L\\) with \\(x\\preceq z\\preceq y\\) belongs to \\(S\\).\n\nFor \\(A,B\\in\\mathrm{CS}(L)\\), the Birkhoff order is\n\\[\nA\\le_b B\\quad\\Longleftrightarrow\\quad\n(\\forall a\\in A\\;\\exists b\\in B,\\ a\\preceq b)\\ \\land\\\n(\\forall b\\in B\\;\\exists a\\in A,\\ a\\preceq b).\n\\]\n\nThe conjecture asserts that for every strong join hyperlattice \\(L\\), the poset \\((\\mathrm{CS}(L),\\le_b)\\) is a lattice. Thus each pair in \\(\\mathrm{CS}(L)\\) must have both a greatest lower bound and a least upper bound in this order.",
+      "title": "Nayak et al.’s Birkhoff lattice conjecture for convex subhyperlattices"
+    },
+    "zh": {
+      "contribution": "Lean 目标给出强并超格的公理、非空凸子超格及 Birkhoff 比较，在导出的偏序中要求每对凸子超格同时存在最大下界和最小上界。",
+      "credit": "N Aishwarya Nayak、Bhargava K、Pallavi Panjarike、Kuncham Syam Prasad、Tapatee Sahoo 和 Harikrishnan Panackal 在 arXiv:2611.10526v1 第 5 节印刷第 20 页提出此猜想。论文作者证明了 P-超格情形。一般猜想的形式否证来自 TrureTuring 的固定声明。",
+      "motivation": "论文推论 3.10 已证明 P-超格的凸子超格在 Birkhoff 序下两两有交与并。第 5 节问，强并超格的公理是否就足以保证这两个界都存在。",
+      "statement": "设 \\(L\\) 是强并超格，交运算记为 \\(\\wedge\\)，超并运算记为 \\(\\diamond\\)。当 \\(x\\wedge y=x\\) 时记 \\(x\\preceq y\\)，等价地，当 \\(y\\in x\\diamond y\\) 时有 \\(x\\preceq y\\)。令 \\(\\mathrm{CS}(L)\\) 为满足以下条件的非空子集 \\(S\\subseteq L\\) 全体。对任意 \\(x,y\\in S\\)，有 \\(x\\wedge y\\in S\\) 和 \\(x\\diamond y\\subseteq S\\)，且每个满足 \\(x\\preceq z\\preceq y\\) 的 \\(z\\in L\\) 都属于 \\(S\\)。\n\n对 \\(A,B\\in\\mathrm{CS}(L)\\)，Birkhoff 序定义为\n\\[\nA\\le_b B\\quad\\Longleftrightarrow\\quad\n(\\forall a\\in A\\;\\exists b\\in B,\\ a\\preceq b)\\ \\land\\\n(\\forall b\\in B\\;\\exists a\\in A,\\ a\\preceq b).\n\\]\n\n猜想断言，对每个强并超格 \\(L\\)，偏序集 \\((\\mathrm{CS}(L),\\le_b)\\) 都是格。也就是 \\(\\mathrm{CS}(L)\\) 中的任意一对元素在此偏序下都存在最大下界和最小上界。",
+      "title": "Nayak 等人的凸子超格 Birkhoff 格猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-153530-B402-NayakStrongHyperlatticeBirkhoff",
+  "review_scope": {
+    "boundary_cases": "A repeated pair has that member as both bounds. The empty carrier and empty convex subsets are excluded by definition, and hyperjoin closure requires all output elements even on a diagonal input.",
+    "correspondence": {
+      "conclusion": "Every pair of members of CS(H) admits a greatest lower bound and a least upper bound under the order of Proposition 3.1, with extremality computed in the full family CS(H).",
+      "correspondence": "The frozen manuscript and Target.lean agree on the two comparison directions and on both extremal bounds. Meet equality encodes the equivalent carrier order of Definition 1.3. Set.OrdConnected expresses exactly the interval membership test.",
+      "definitions": "Definitions 1.1–1.3 on p. 3 give the operations, strong law and carrier order. The subhyperlattice definition after Definition 1.3 and Definition 1.10 on p. 4 give CS. Proposition 3.1 on pp. 8–9 gives its Birkhoff order.",
+      "hypotheses": "The carrier and each hyperjoin output are nonempty. The joint laws are the meet semilattice laws, diagonal membership, commutativity and union-extended associativity of hyperjoin, two absorptions, and the strong implication.",
+      "reviewer": "site-review-luk1_1TnXFjz2HK-NFOmdjcvXZ8J2JN4o_50rq95RGo",
+      "scope": "The declaration uses the base Lean carrier universe Type. The paper poses the ordinary set-theoretic conjecture for all strong join hyperlattices, and the fixed finite counterexample falsifies it in the base universe.",
+      "source_statement": "In arXiv:2611.10526v1, §5, printed p. 20, the sentence beginning “Based on our observations” conjectures that (CS(L), ≤b) is a lattice for every strong hyperlattice."
+    },
+    "dependencies": "The target imports Mathlib for sets, partial orders, order convexity and extremal bounds. Proposition 3.1 justifies the derived Birkhoff order. The fixed TrureTuring theorem is a dependency of the solution wrapper.",
+    "domains": "The quantified data are a type α, a strong join hyperlattice structure on α and an arbitrary pair from the subtype of nonempty, meet-closed, hyperjoin-closed and order-convex subsets.",
+    "nonvacuity": "The one-element strong join hyperlattice satisfies the hypotheses, and the full carrier is a convex subhyperlattice for every admissible H. The fixed five-element witness gives a concrete failure of the greatest lower bound.",
+    "preparer": "site-publication-639efeab0aaae4a281be872be7e849221b39bec8",
+    "reviewer": "site-review-luk1_1TnXFjz2HK-NFOmdjcvXZ8J2JN4o_50rq95RGo",
+    "source_sha256": "9d96a3cd590e8c81ce716327d859bfff898fed7f3eb4d394f0aa4f735bc39a15",
+    "target_digest": "c0d3dc7f69ca88db8c78e5680b25c6bbcfb159ffb9929f9713e07208768e9c7d"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "N Aishwarya Nayak",
+      "Bhargava K",
+      "Pallavi Panjarike",
+      "Kuncham Syam Prasad",
+      "Tapatee Sahoo",
+      "Harikrishnan Panackal"
+    ],
+    "locator": "arXiv:2611.10526v1, §5, printed p. 20, conjecture beginning “Based on our observations”.",
+    "path": "README.md",
+    "prior_credit": "Nayak et al. prove the lattice property for P-hyperlattices in Corollary 3.10. The TrureTuring contributors refute the general conjecture in NayakStrongHyperlatticeRefutation.result by exhibiting two convex subhyperlattices of a five-element strong join hyperlattice with no greatest lower bound.",
+    "revision": "639efeab0aaae4a281be872be7e849221b39bec8",
+    "sha256": "9d96a3cd590e8c81ce716327d859bfff898fed7f3eb4d394f0aa4f735bc39a15"
+  },
+  "source_digest": "9d96a3cd590e8c81ce716327d859bfff898fed7f3eb4d394f0aa4f735bc39a15",
+  "sources": {
+    "README.md": {
+      "sha256": "9d96a3cd590e8c81ce716327d859bfff898fed7f3eb4d394f0aa4f735bc39a15"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-- Union extension of a hyperoperation in both arguments (Definition 1.1). -/\ndef NayakBirkhoff.hyperExtend {α : Type*} (j : α → α → Set α) (A B : Set α) : Set α :=\n  {w | ∃ x ∈ A, ∃ y ∈ B, w ∈ j x y}\n\n/-- Definition 1.2 with the set extensions made explicit. -/\nstructure NayakBirkhoff.StrongJoinHyperlattice (α : Type*) where\n  nonempty : Nonempty α\n  meet : α → α → α\n  hjoin : α → α → Set α\n  hjoin_nonempty : ∀ x y, (hjoin x y).Nonempty\n  meet_idem : ∀ x, meet x x = x\n  hjoin_diag : ∀ x, x ∈ hjoin x x\n  meet_assoc : ∀ x y z, meet (meet x y) z = meet x (meet y z)\n  hjoin_assoc : ∀ x y z, NayakBirkhoff.hyperExtend hjoin (hjoin x y) {z} =\n    NayakBirkhoff.hyperExtend hjoin {x} (hjoin y z)\n  meet_comm : ∀ x y, meet x y = meet y x\n  hjoin_comm : ∀ x y, hjoin x y = hjoin y x\n  absorb_meet : ∀ x y, x ∈ Set.image2 meet {x} (hjoin x y)\n  absorb_hjoin : ∀ x y, x ∈ hjoin x (meet x y)\n  strong : ∀ x y, y ∈ hjoin x y → meet x y = x\n\ndef NayakBirkhoff.StrongJoinHyperlattice.meetOrder {α : Type*}\n    (H : NayakBirkhoff.StrongJoinHyperlattice α) : PartialOrder α where\n  le x y := H.meet x y = x\n  le_refl := H.meet_idem\n  le_trans x y z hxy hyz := by\n    change H.meet x y = x at hxy\n    change H.meet y z = y at hyz\n    calc\n      H.meet x z = H.meet (H.meet x y) z := by rw [hxy]\n      _ = H.meet x (H.meet y z) := H.meet_assoc x y z\n      _ = x := by rw [hyz, hxy]\n  le_antisymm x y hxy hyx := by\n    change H.meet x y = x at hxy\n    change H.meet y x = y at hyx\n    exact hxy.symm.trans ((H.meet_comm x y).trans hyx)\n\n/-- The nonempty, operation-closed, order-convex sets of Definitions 1.3 and 1.10. -/\ndef NayakBirkhoff.CS {α : Type*} (H : NayakBirkhoff.StrongJoinHyperlattice α) : Type* :=\n  letI := H.meetOrder\n  {S : Set α // S.Nonempty ∧\n    (∀ x ∈ S, ∀ y ∈ S, H.meet x y ∈ S ∧ H.hjoin x y ⊆ S) ∧ Set.OrdConnected S}\n\n/-- Both original Birkhoff clauses have an element of A below an element of B. -/\ndef NayakBirkhoff.birkhoffLE {α : Type*} (H : NayakBirkhoff.StrongJoinHyperlattice α) (A B : NayakBirkhoff.CS H) : Prop :=\n  letI := H.meetOrder\n  (∀ a ∈ A.val, ∃ b ∈ B.val, a ≤ b) ∧\n  (∀ b ∈ B.val, ∃ a ∈ A.val, a ≤ b)\n\n/-- The partial order of Proposition 3.1, derived from the original axioms. -/\ndef NayakBirkhoff.birkhoffOrder {α : Type*} (H : NayakBirkhoff.StrongJoinHyperlattice α) :\n    PartialOrder (NayakBirkhoff.CS H) where\n  le := NayakBirkhoff.birkhoffLE H\n  le_refl A := by\n    letI := H.meetOrder\n    change NayakBirkhoff.birkhoffLE H A A\n    exact ⟨fun a ha => ⟨a, ha, le_rfl⟩, fun a ha => ⟨a, ha, le_rfl⟩⟩\n  le_trans A B C hAB hBC := by\n    letI := H.meetOrder\n    change NayakBirkhoff.birkhoffLE H A B at hAB\n    change NayakBirkhoff.birkhoffLE H B C at hBC\n    change NayakBirkhoff.birkhoffLE H A C\n    constructor\n    · intro a ha\n      obtain ⟨b, hb, hab⟩ := hAB.1 a ha\n      obtain ⟨c, hc, hbc⟩ := hBC.1 b hb\n      exact ⟨c, hc, le_trans hab hbc⟩\n    · intro c hc\n      obtain ⟨b, hb, hbc⟩ := hBC.2 c hc\n      obtain ⟨a, ha, hab⟩ := hAB.2 b hb\n      exact ⟨a, ha, le_trans hab hbc⟩\n  le_antisymm A B hAB hBA := by\n    letI := H.meetOrder\n    change NayakBirkhoff.birkhoffLE H A B at hAB\n    change NayakBirkhoff.birkhoffLE H B A at hBA\n    apply Subtype.ext\n    apply Set.ext\n    intro x\n    constructor\n    · intro hx\n      obtain ⟨l, hl, hlx⟩ := hBA.2 x hx\n      obtain ⟨r, hr, hxr⟩ := hAB.1 x hx\n      exact B.property.2.2.out hl hr ⟨hlx, hxr⟩\n    · intro hx\n      obtain ⟨l, hl, hlx⟩ := hAB.2 x hx\n      obtain ⟨r, hr, hxr⟩ := hBA.1 x hx\n      exact A.property.2.2.out hl hr ⟨hlx, hxr⟩\n\n/-- The conjecture in §5 for carriers in the base universe. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (α : Type) (H : NayakBirkhoff.StrongJoinHyperlattice α),\n    letI := NayakBirkhoff.birkhoffOrder H\n    ∀ X Y : NayakBirkhoff.CS H,\n      (∃ M, IsGLB ({X, Y} : Set (NayakBirkhoff.CS H)) M) ∧\n      (∃ J, IsLUB ({X, Y} : Set (NayakBirkhoff.CS H)) J)\n",
+    "state": "preparing",
+    "target_digest": "c0d3dc7f69ca88db8c78e5680b25c6bbcfb159ffb9929f9713e07208768e9c7d"
+  },
+  "target_id": "proposition"
+}
