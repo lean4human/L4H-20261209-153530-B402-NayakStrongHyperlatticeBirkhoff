@@ -24,6 +24,30 @@
           "value": "论文已证明 P-超格的凸子超格在 Birkhoff 序下两两有交与并。这个猜想问强并超格公理是否足以保证该性质。"
         }
       },
+      "review": {
+        "boundary_cases": "Each actual hyperjoin value is nonempty. An equal pair has that member as each extremal bound. The family excludes the empty set and includes the whole carrier.",
+        "correspondence": {
+          "conclusion": "Each pair must have both extremal bounds in the Birkhoff order on all nonempty convex subhyperlattices of the given carrier.",
+          "correspondence": "Meet equality is the equivalent form of the paper’s carrier order. Whole-value hyperjoin closure and interval containment implement convex subhyperlattices. The two Birkhoff clauses compare a member of the first set below a member of the second set.",
+          "definitions": "Definitions 1.1 through 1.3 give the operations, their laws and the carrier order. The subhyperlattice definition and Definition 1.10 specify the convex family. Proposition 3.1 defines and proves its partial order.",
+          "hypotheses": "The carrier and every hyperjoin output are nonempty. The meet and hyperjoin satisfy their specified algebraic laws, the two absorptions and the strong axiom.",
+          "reviewer": "site-review-4xMzoQi4_zJZbJEsvF51hwkXhB_B3fV78pOqQMEv3OA",
+          "scope": "The Lean proposition fixes the carrier universe to Type zero. The paper states the ordinary conjecture for all strong join hyperlattices. The explicit finite counterexample lies in that universe and refutes the paper’s unrestricted assertion.",
+          "source_statement": "The conjecture on printed page twenty of arXiv:2611.10526v1 asks whether the Birkhoff order makes the convex subhyperlattices of every strong join hyperlattice into a lattice."
+        },
+        "dependencies": "Mathlib supplies sets, order convexity, partial orders, and predicates for extremal bounds. The correction gives the subtype an explicit carrier universe and unfolds the conjunction used by the local order proofs.",
+        "domains": "The carrier is a type with the given nonempty strong join hyperlattice structure. Pair elements and extremal bound candidates all range over the same subtype of nonempty convex subhyperlattices.",
+        "evidence": {
+          "audit_sha256": "eef9d88a35765d5c232077325da28070e4e5b2bf45e446e874c2f778473f6f29",
+          "owner_pull_request": 2,
+          "proposal_sha256": "6c57b381bbb67cb7c8489dc2c522a5a568b782676ee81f0578bc83a2eaa36be7"
+        },
+        "nonvacuity": "A one-element ordinary lattice with singleton-valued join satisfies the hypotheses. The fixed five-element example has a pair for which the greatest lower bound fails.",
+        "preparer": "site-publication-147d552b86fb033d99ee77d0ab36366aab52e0f4",
+        "reviewer": "site-review-4xMzoQi4_zJZbJEsvF51hwkXhB_B3fV78pOqQMEv3OA",
+        "source_sha256": "5afa3cb80d6b79e33a48e7026ae49eaf92ec1229e923c59993a20e017100137f",
+        "target_digest": "6d9d069aaef1882a6c723596fd24aa071ba713ed5ef155e028fd6aa9ac8606f0"
+      },
       "source": {
         "authors": [
           "N Aishwarya Nayak",
@@ -39,7 +63,7 @@
         "revision": "147d552b86fb033d99ee77d0ab36366aab52e0f4",
         "sha256": "5afa3cb80d6b79e33a48e7026ae49eaf92ec1229e923c59993a20e017100137f"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "6d9d069aaef1882a6c723596fd24aa071ba713ed5ef155e028fd6aa9ac8606f0"
     }
   }

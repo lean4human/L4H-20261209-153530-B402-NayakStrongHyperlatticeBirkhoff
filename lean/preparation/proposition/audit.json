@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "An empty carrier or empty hyperjoin value is excluded. The two input places may contain the same element.",
+      "clause": "carrier-and-operations",
+      "conclusion": "The target quantifies over structures with exactly these carrier and operation data and the laws audited below.",
+      "definitions": "The structure provides an inhabited carrier, a binary meet valued in that carrier, and a set-valued hyperjoin.",
+      "dependencies": "Lean Nonempty and Mathlib Set.Nonempty encode the two separate nonemptiness requirements.",
+      "hypotheses": "Source Definitions 1.1 and 1.2 require a nonempty carrier and each value of the hyperoperation to be nonempty.",
+      "nonvacuity": "The one-element carrier with its unique meet and singleton hyperjoin satisfies these data and the specified laws.",
+      "quantifiers": "For every carrier and every structure on it, the output of each ordered input pair has a member.",
+      "scope_and_credit": "Nayak and coauthors use these conventions in the preliminaries on printed page three. No finiteness limit appears in the target.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Repeated inputs are included. Diagonal membership allows additional hyperjoin outputs alongside the common input.",
+      "clause": "operation-laws-and-extension",
+      "conclusion": "The meet is idempotent, commutative and associative. Hyperjoin is commutative and the two extended associations give equal sets.",
+      "definitions": "Membership in the set extension means that some input from each argument set produces the element. A single input is represented by its singleton.",
+      "dependencies": "The two membership witnesses in hyperExtend specify precisely the union in Definition 1.1. The associativity equality may be written in either orientation.",
+      "hypotheses": "Definition 1.2 gives the meet identities and hyperjoin identities. Definition 1.1 makes each mixed-argument hyperjoin well defined.",
+      "nonvacuity": "In the associativity law, the set arguments are singletons or hyperjoin values, so every actual argument is nonempty.",
+      "quantifiers": "Idempotence is pointwise, commutativity ranges over every pair, and associativity ranges over every triple.",
+      "scope_and_credit": "The laws are taken from the paper’s first two definitions. The Lean helper accepts arbitrary sets and is used on the paper’s nonempty arguments.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The first absorption requires one suitable output. The second and the diagonal law require membership even if the hyperjoin has other outputs.",
+      "clause": "absorption-and-strength",
+      "conclusion": "Lean gives the two intersection memberships separate fields, and its strong field takes membership of y and yields equality of the meet with x.",
+      "definitions": "The pointwise meet image with first argument the singleton of x expresses existence of a hyperjoin output t whose meet with x equals x.",
+      "dependencies": "The singleton and Set.image2 express the first absorption without choosing a distinguished hyperjoin output. The second uses the existing binary hyperjoin directly.",
+      "hypotheses": "Definition 1.2 requires membership in the intersection of the two absorbing sets. Strongness supplies the additional implication from hyperjoin membership.",
+      "nonvacuity": "With ordinary lattice meet and singleton-valued lattice join, the usual absorption laws and order yield all four conditions.",
+      "quantifiers": "Diagonal membership applies to every element. Both absorptions and the strong implication apply to every ordered pair.",
+      "scope_and_credit": "Printed page three gives the strong join variant. The fields leave the extra assumptions for a P-hyperlattice outside the general conjecture.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Every element compares with itself. Incomparable pairs are permitted in the induced partial order.",
+      "clause": "carrier-order",
+      "conclusion": "For the converse, apply the second absorption with arguments swapped and use commutativity of meet and hyperjoin.",
+      "definitions": "Definition 1.3 identifies this comparison with membership of the second element in the hyperjoin of the pair.",
+      "dependencies": "The Lean PartialOrder uses the meet-equality predicate as its comparison and packages the three order laws.",
+      "hypotheses": "Meet idempotence, associativity and commutativity give the order laws. Strongness gives the implication from membership.",
+      "nonvacuity": "On a singleton-valued ordinary lattice, the relation recovers the usual order from its meet.",
+      "quantifiers": "For every ordered pair of carrier elements, the comparison is exactly equality of their meet with the first element.",
+      "scope_and_credit": "Definition 1.3 on printed page three is the order used in both convexity and the Birkhoff comparison.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty set is excluded. A singleton belongs to the family only if its diagonal hyperjoin stays inside it.",
+      "clause": "convex-subhyperlattices",
+      "conclusion": "The predicate of the frozen subtype imposes the same conditions as the paper for membership in the family of convex subhyperlattices.",
+      "definitions": "The subtype consists of nonempty subsets, with meet membership, containment of the full hyperjoin output and order convexity.",
+      "dependencies": "Set.OrdConnected uses the local meet order. The explicit universe and the abbreviation make the existing subtype available to the order proofs.",
+      "hypotheses": "The subhyperlattice definition following Definition 1.3 supplies nonemptiness and closure, and Definition 1.10 adds interval membership.",
+      "nonvacuity": "The whole carrier belongs to the family since the carrier is nonempty and all outputs and interval elements are already in it.",
+      "quantifiers": "Every ordered pair in the subset is tested, and every carrier element between these endpoints is included.",
+      "scope_and_credit": "Printed pages three and four define this family. The paper gives strongly convex sets a separate definition on printed page nineteen.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For singleton members of the subtype, the two comparisons reduce to the same carrier inequality. Repeating a set satisfies both clauses.",
+      "clause": "birkhoff-order",
+      "conclusion": "The two clauses give reflexivity by taking each element as its own witness and give transitivity by composing witnesses in the required directions.",
+      "definitions": "In both clauses the member of A is below the member of B in the carrier order. The conjunction gives the Birkhoff comparison.",
+      "dependencies": "The order proof unfolds the same conjunction used by birkhoffLE. The set extensionality step uses interval membership in each direction.",
+      "hypotheses": "Both sets belong to the subtype of convex subhyperlattices. The proof of antisymmetry uses convexity to place each element between two members of the other set.",
+      "nonvacuity": "The whole carrier gives an element of the ordered family. In the fixed example the two atom intervals are distinct common lower bounds of the same pair.",
+      "quantifiers": "The first clause starts with every member of A and the second starts with every member of B. Each witness lies in the opposite set.",
+      "scope_and_credit": "Proposition 3.1 on printed pages eight and nine establishes this order. The manuscript uses subscript b to identify it.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For an equal pair the common member is both bounds. A pair lacking either bound defeats the universal conjunction.",
+      "clause": "pairwise-lattice-property",
+      "conclusion": "The conjunction of IsGLB and IsLUB expresses the lattice property of the derived partial order and has the positive direction of the source conjecture.",
+      "definitions": "The two witnesses are a greatest lower bound and a least upper bound of the pair, taken in the full family under the Birkhoff comparison.",
+      "dependencies": "The final declaration installs the derived Birkhoff order and uses Mathlib IsGLB and IsLUB. The external certificate is a dependency of the disproof file.",
+      "hypotheses": "The strong join axioms are all the structure assumptions. There is no requirement that the carrier be finite or that it be a P-hyperlattice.",
+      "nonvacuity": "The family contains the entire carrier. The fixed five-element strong join hyperlattice yields an actual pair without a greatest lower bound.",
+      "quantifiers": "The proposition takes every base-universe carrier, every strong join hyperlattice structure on it, and every pair of convex subhyperlattices.",
+      "scope_and_credit": "All six paper authors state the conjecture in Section Five. The paper proves the P-hyperlattice case, and Trureturing supplies the later general refutation.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "6c57b381bbb67cb7c8489dc2c522a5a568b782676ee81f0578bc83a2eaa36be7",
+  "repository": "lean4human/L4H-20261209-153530-B402-NayakStrongHyperlatticeBirkhoff",
+  "reviewer_operation": "site-review-4xMzoQi4_zJZbJEsvF51hwkXhB_B3fV78pOqQMEv3OA",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The complete conjecture on printed page twenty is covered by the carrier, operations and law clauses, the induced order, the convex subhyperlattice predicate, the two Birkhoff comparison clauses and the requirement for both bounds. Definitions 1.1 through 1.3, the following subhyperlattice definition, Definition 1.10 and Proposition 3.1 give these terms. Corollary 3.10 is restricted to P-hyperlattices and Example 3.11 fails the strong axiom. The questions at the end of Section Five about strongly convex sets have their own source scope.",
+  "source_digest": "5afa3cb80d6b79e33a48e7026ae49eaf92ec1229e923c59993a20e017100137f",
+  "target_id": "proposition"
+}
