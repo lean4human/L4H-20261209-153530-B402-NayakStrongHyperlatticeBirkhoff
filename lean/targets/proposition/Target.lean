@@ -1,5 +1,7 @@
 import Mathlib
 
+universe u
+
 /-- Union extension of a hyperoperation in both arguments (Definition 1.1). -/
 def NayakBirkhoff.hyperExtend {α : Type*} (j : α → α → Set α) (A B : Set α) : Set α :=
   {w | ∃ x ∈ A, ∃ y ∈ B, w ∈ j x y}
@@ -38,7 +40,7 @@ def NayakBirkhoff.StrongJoinHyperlattice.meetOrder {α : Type*}
     exact hxy.symm.trans ((H.meet_comm x y).trans hyx)
 
 /-- The nonempty, operation-closed, order-convex sets of Definitions 1.3 and 1.10. -/
-def NayakBirkhoff.CS {α : Type*} (H : NayakBirkhoff.StrongJoinHyperlattice α) : Type* :=
+abbrev NayakBirkhoff.CS {α : Type u} (H : NayakBirkhoff.StrongJoinHyperlattice α) : Type u :=
   letI := H.meetOrder
   {S : Set α // S.Nonempty ∧
     (∀ x ∈ S, ∀ y ∈ S, H.meet x y ∈ S ∧ H.hjoin x y ⊆ S) ∧ Set.OrdConnected S}
@@ -56,12 +58,14 @@ def NayakBirkhoff.birkhoffOrder {α : Type*} (H : NayakBirkhoff.StrongJoinHyperl
   le_refl A := by
     letI := H.meetOrder
     change NayakBirkhoff.birkhoffLE H A A
+    unfold NayakBirkhoff.birkhoffLE
     exact ⟨fun a ha => ⟨a, ha, le_rfl⟩, fun a ha => ⟨a, ha, le_rfl⟩⟩
   le_trans A B C hAB hBC := by
     letI := H.meetOrder
     change NayakBirkhoff.birkhoffLE H A B at hAB
     change NayakBirkhoff.birkhoffLE H B C at hBC
     change NayakBirkhoff.birkhoffLE H A C
+    unfold NayakBirkhoff.birkhoffLE at hAB hBC ⊢
     constructor
     · intro a ha
       obtain ⟨b, hb, hab⟩ := hAB.1 a ha
@@ -75,6 +79,7 @@ def NayakBirkhoff.birkhoffOrder {α : Type*} (H : NayakBirkhoff.StrongJoinHyperl
     letI := H.meetOrder
     change NayakBirkhoff.birkhoffLE H A B at hAB
     change NayakBirkhoff.birkhoffLE H B A at hBA
+    unfold NayakBirkhoff.birkhoffLE at hAB hBA
     apply Subtype.ext
     apply Set.ext
     intro x
