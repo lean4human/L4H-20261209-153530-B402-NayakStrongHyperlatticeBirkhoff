@@ -24,6 +24,30 @@
           "value": "论文已证明 P-超格的凸子超格在 Birkhoff 序下两两有交与并。这个猜想问强并超格公理是否足以保证该性质。"
         }
       },
+      "review": {
+        "boundary_cases": "A repeated pair has that member as both bounds. The empty carrier and empty convex subsets are excluded by definition, and hyperjoin closure requires all output elements even on a diagonal input.",
+        "correspondence": {
+          "conclusion": "Every pair of members of CS(H) admits a greatest lower bound and a least upper bound under the order of Proposition 3.1, with extremality computed in the full family CS(H).",
+          "correspondence": "The frozen manuscript and Target.lean agree on the two comparison directions and on both extremal bounds. Meet equality encodes the equivalent carrier order of Definition 1.3. Set.OrdConnected expresses exactly the interval membership test.",
+          "definitions": "Definitions 1.1–1.3 on p. 3 give the operations, strong law and carrier order. The subhyperlattice definition after Definition 1.3 and Definition 1.10 on p. 4 give CS. Proposition 3.1 on pp. 8–9 gives its Birkhoff order.",
+          "hypotheses": "The carrier and each hyperjoin output are nonempty. The joint laws are the meet semilattice laws, diagonal membership, commutativity and union-extended associativity of hyperjoin, two absorptions, and the strong implication.",
+          "reviewer": "site-review-VcBNkqCyr14-Z649LFY5Nis-PYc7rjAs2Osi-GNrBWY",
+          "scope": "The declaration uses the base Lean carrier universe Type. The paper poses the ordinary set-theoretic conjecture for all strong join hyperlattices, and the fixed finite counterexample falsifies it in the base universe.",
+          "source_statement": "In arXiv:2611.10526v1, §5, printed p. 20, the sentence beginning “Based on our observations” conjectures that (CS(L), ≤b) is a lattice for every strong hyperlattice."
+        },
+        "dependencies": "The target imports Mathlib for sets, partial orders, order convexity and extremal bounds. Proposition 3.1 justifies the derived Birkhoff order. The fixed TrureTuring theorem is a dependency of the solution wrapper.",
+        "domains": "The quantified data are a type α, a strong join hyperlattice structure on α and an arbitrary pair from the subtype of nonempty, meet-closed, hyperjoin-closed and order-convex subsets.",
+        "evidence": {
+          "audit_sha256": "23320d21a7f9150e92b20af3f9e3b8a55957e97ad85371c6ad4b988ec5fc3ddd",
+          "owner_pull_request": 3,
+          "proposal_sha256": "594148d82731888fb47596e2583c2fb65973b4fc3645b76379367cec027c87bd"
+        },
+        "nonvacuity": "The one-element strong join hyperlattice satisfies the hypotheses, and the full carrier is a convex subhyperlattice for every admissible H. The fixed five-element witness gives a concrete failure of the greatest lower bound.",
+        "preparer": "site-publication-2cf3020050fc754f59a49cb31d20d52e36aedd03",
+        "reviewer": "site-review-VcBNkqCyr14-Z649LFY5Nis-PYc7rjAs2Osi-GNrBWY",
+        "source_sha256": "d22480756fa7953d4f99c82f50f83c987de1fca41a3cdc64354a31e56438dc60",
+        "target_digest": "476495d34f162dd88defa22f3264a97cb914e1e21f05797059dea25e6632d352"
+      },
       "source": {
         "authors": [
           "N Aishwarya Nayak",
@@ -39,7 +63,7 @@
         "revision": "2cf3020050fc754f59a49cb31d20d52e36aedd03",
         "sha256": "d22480756fa7953d4f99c82f50f83c987de1fca41a3cdc64354a31e56438dc60"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "476495d34f162dd88defa22f3264a97cb914e1e21f05797059dea25e6632d352"
     }
   }
