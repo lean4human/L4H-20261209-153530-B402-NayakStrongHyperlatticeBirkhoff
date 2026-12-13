@@ -3,11 +3,11 @@ import Mathlib
 universe u
 
 /-- Union extension of a hyperoperation in both arguments (Definition 1.1). -/
-def NayakBirkhoff.hyperExtend {α : Type*} (j : α → α → Set α) (A B : Set α) : Set α :=
+def NayakBirkhoff.hyperExtend {α : Type u} (j : α → α → Set α) (A B : Set α) : Set α :=
   {w | ∃ x ∈ A, ∃ y ∈ B, w ∈ j x y}
 
 /-- Definition 1.2 with the set extensions made explicit. -/
-structure NayakBirkhoff.StrongJoinHyperlattice (α : Type*) where
+structure NayakBirkhoff.StrongJoinHyperlattice (α : Type u) where
   nonempty : Nonempty α
   meet : α → α → α
   hjoin : α → α → Set α
@@ -23,7 +23,8 @@ structure NayakBirkhoff.StrongJoinHyperlattice (α : Type*) where
   absorb_hjoin : ∀ x y, x ∈ hjoin x (meet x y)
   strong : ∀ x y, y ∈ hjoin x y → meet x y = x
 
-def NayakBirkhoff.StrongJoinHyperlattice.meetOrder {α : Type*}
+@[instance_reducible]
+def NayakBirkhoff.StrongJoinHyperlattice.meetOrder {α : Type u}
     (H : NayakBirkhoff.StrongJoinHyperlattice α) : PartialOrder α where
   le x y := H.meet x y = x
   le_refl := H.meet_idem
@@ -40,19 +41,20 @@ def NayakBirkhoff.StrongJoinHyperlattice.meetOrder {α : Type*}
     exact hxy.symm.trans ((H.meet_comm x y).trans hyx)
 
 /-- The nonempty, operation-closed, order-convex sets of Definitions 1.3 and 1.10. -/
-abbrev NayakBirkhoff.CS {α : Type u} (H : NayakBirkhoff.StrongJoinHyperlattice α) : Type u :=
+def NayakBirkhoff.CS {α : Type u} (H : NayakBirkhoff.StrongJoinHyperlattice α) : Type u :=
   letI := H.meetOrder
   {S : Set α // S.Nonempty ∧
     (∀ x ∈ S, ∀ y ∈ S, H.meet x y ∈ S ∧ H.hjoin x y ⊆ S) ∧ Set.OrdConnected S}
 
 /-- Both original Birkhoff clauses have an element of A below an element of B. -/
-def NayakBirkhoff.birkhoffLE {α : Type*} (H : NayakBirkhoff.StrongJoinHyperlattice α) (A B : NayakBirkhoff.CS H) : Prop :=
+def NayakBirkhoff.birkhoffLE {α : Type u} (H : NayakBirkhoff.StrongJoinHyperlattice α) (A B : NayakBirkhoff.CS H) : Prop :=
   letI := H.meetOrder
   (∀ a ∈ A.val, ∃ b ∈ B.val, a ≤ b) ∧
   (∀ b ∈ B.val, ∃ a ∈ A.val, a ≤ b)
 
 /-- The partial order of Proposition 3.1, derived from the original axioms. -/
-def NayakBirkhoff.birkhoffOrder {α : Type*} (H : NayakBirkhoff.StrongJoinHyperlattice α) :
+@[instance_reducible]
+def NayakBirkhoff.birkhoffOrder {α : Type u} (H : NayakBirkhoff.StrongJoinHyperlattice α) :
     PartialOrder (NayakBirkhoff.CS H) where
   le := NayakBirkhoff.birkhoffLE H
   le_refl A := by
@@ -93,9 +95,9 @@ def NayakBirkhoff.birkhoffOrder {α : Type*} (H : NayakBirkhoff.StrongJoinHyperl
       obtain ⟨r, hr, hxr⟩ := hBA.1 x hx
       exact A.property.2.2.out hl hr ⟨hlx, hxr⟩
 
-/-- The conjecture in §5 for carriers in the base universe. -/
+/-- The conjecture in §5 at an arbitrary carrier universe. -/
 def wishpool_target_prop : Prop :=
-  ∀ (α : Type) (H : NayakBirkhoff.StrongJoinHyperlattice α),
+  ∀ (α : Type u) (H : NayakBirkhoff.StrongJoinHyperlattice α),
     letI := NayakBirkhoff.birkhoffOrder H
     ∀ X Y : NayakBirkhoff.CS H,
       (∃ M, IsGLB ({X, Y} : Set (NayakBirkhoff.CS H)) M) ∧

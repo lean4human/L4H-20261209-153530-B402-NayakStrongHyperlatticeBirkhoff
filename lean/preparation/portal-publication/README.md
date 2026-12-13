@@ -43,7 +43,7 @@ Location: arXiv:2611.10526v1, §5, printed p. 20, conjecture beginning “Based 
 
 Nayak et al. prove the lattice property for P-hyperlattices in Corollary 3.10. The TrureTuring contributors refute the general conjecture in NayakStrongHyperlatticeRefutation.result by exhibiting two convex subhyperlattices of a five-element strong join hyperlattice with no greatest lower bound.
 
-Previous manuscript commit: `639efeab0aaae4a281be872be7e849221b39bec8`
+Previous manuscript commit: `147d552b86fb033d99ee77d0ab36366aab52e0f4`
 
 ## 中文题面
 
