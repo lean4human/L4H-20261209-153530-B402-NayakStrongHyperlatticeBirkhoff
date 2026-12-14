@@ -2,14 +2,8 @@
 import Target
 import D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation
 
-namespace NayakBirkhoffBridge
-
-open D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation
-open Set
-
-universe u
-
-private def liftHyperlattice {α : Type} (H : StrongJoinHyperlattice α) :
+private def liftHyperlattice.{u} {α : Type}
+    (H : D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation.StrongJoinHyperlattice α) :
     NayakBirkhoff.StrongJoinHyperlattice (ULift.{u} α) where
   nonempty := by
     obtain ⟨x⟩ := H.nonempty
@@ -26,24 +20,27 @@ private def liftHyperlattice {α : Type} (H : StrongJoinHyperlattice α) :
     apply Set.ext
     intro w
     have assoc :
-        w.down ∈ hyperExtend H.hjoin (H.hjoin x.down y.down) {z.down} ↔
-        w.down ∈ hyperExtend H.hjoin {x.down} (H.hjoin y.down z.down) := by
+        (∃ a ∈ H.hjoin x.down y.down, ∃ b : α, b = z.down ∧ w.down ∈ H.hjoin a b) ↔
+          (∃ a : α, a = x.down ∧ ∃ b ∈ H.hjoin y.down z.down, w.down ∈ H.hjoin a b) := by
+      change w.down ∈ D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation.hyperExtend H.hjoin
+          (H.hjoin x.down y.down) {z.down} ↔
+        w.down ∈ D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation.hyperExtend H.hjoin
+          {x.down} (H.hjoin y.down z.down)
       rw [H.hjoin_assoc]
-    simp only [hyperExtend, mem_ofPred_eq] at assoc
-    simp only [NayakBirkhoff.hyperExtend, mem_ofPred_eq]
+    change
+      (∃ a : ULift.{u} α, a.down ∈ H.hjoin x.down y.down ∧
+        ∃ b : ULift.{u} α, b = z ∧ w.down ∈ H.hjoin a.down b.down) ↔
+      (∃ a : ULift.{u} α, a = x ∧
+        ∃ b : ULift.{u} α, b.down ∈ H.hjoin y.down z.down ∧ w.down ∈ H.hjoin a.down b.down)
     constructor
     · rintro ⟨a, ha, b, hb, hw⟩
-      have hbEq : b = z := hb
       subst b
       obtain ⟨a', ha', b', hb', hw'⟩ := assoc.mp ⟨a.down, ha, z.down, rfl, hw⟩
-      have haEq : a' = x.down := ha'
       subst a'
       exact ⟨x, rfl, ULift.up b', hb', hw'⟩
     · rintro ⟨a, ha, b, hb, hw⟩
-      have haEq : a = x := ha
       subst a
       obtain ⟨a', ha', b', hb', hw'⟩ := assoc.mpr ⟨x.down, rfl, b.down, hb, hw⟩
-      have hbEq : b' = z.down := hb'
       subst b'
       exact ⟨ULift.up a', ha', z, rfl, hw'⟩
   meet_comm x y := congrArg ULift.up (H.meet_comm x.down y.down)
@@ -57,14 +54,17 @@ private def liftHyperlattice {α : Type} (H : StrongJoinHyperlattice α) :
   absorb_hjoin x y := H.absorb_hjoin x.down y.down
   strong x y hy := congrArg ULift.up (H.strong x.down y.down hy)
 
-private theorem liftMeetLE {α : Type} (H : StrongJoinHyperlattice α)
+private theorem liftMeetLE.{u} {α : Type}
+    (H : D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation.StrongJoinHyperlattice α)
     (x y : ULift.{u} α) :
     @LE.le _ (liftHyperlattice.{u} H).meetOrder.toLE x y ↔
       @LE.le _ H.meetOrder.toLE x.down y.down := by
   change (ULift.up (H.meet x.down y.down) = x) ↔ H.meet x.down y.down = x.down
   exact ⟨congrArg ULift.down, congrArg ULift.up⟩
 
-private def liftCS {α : Type} {H : StrongJoinHyperlattice α} (A : CS H) :
+private def liftCS.{u} {α : Type}
+    {H : D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation.StrongJoinHyperlattice α}
+    (A : D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation.CS H) :
     NayakBirkhoff.CS (liftHyperlattice.{u} H) := by
   refine ⟨{w | w.down ∈ A.val}, ?_, ?_, ?_⟩
   · obtain ⟨w, hw⟩ := A.property.1
@@ -72,28 +72,38 @@ private def liftCS {α : Type} {H : StrongJoinHyperlattice α} (A : CS H) :
   · intro x hx y hy
     obtain ⟨hm, hj⟩ := A.property.2.1 x.down hx y.down hy
     exact ⟨hm, fun w hw => @hj w.down hw⟩
-  · apply (@ordConnected_def _ (liftHyperlattice.{u} H).meetOrder.toPreorder _).2
+  · constructor
     intro x hx y hy z hz
-    exact @Set.OrdConnected.out _ H.meetOrder.toPreorder A.val A.property.2.2
-      x.down hx y.down hy z.down ⟨(liftMeetLE H x z).mp hz.1, (liftMeetLE H z y).mp hz.2⟩
+    letI := H.meetOrder
+    change z.down ∈ A.val
+    exact A.property.2.2.out
+      (show x.down ∈ A.val from hx) (show y.down ∈ A.val from hy)
+      ⟨(liftMeetLE H x z).mp hz.1, (liftMeetLE H z y).mp hz.2⟩
 
-private def lowerCS {α : Type} {H : StrongJoinHyperlattice α}
-    (A : NayakBirkhoff.CS (liftHyperlattice.{u} H)) : CS H := by
+private def lowerCS.{u} {α : Type}
+    {H : D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation.StrongJoinHyperlattice α}
+    (A : NayakBirkhoff.CS (liftHyperlattice.{u} H)) :
+    D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation.CS H := by
   refine ⟨{w | ULift.up w ∈ A.val}, ?_, ?_, ?_⟩
   · obtain ⟨w, hw⟩ := A.property.1
     exact ⟨w.down, hw⟩
   · intro x hx y hy
     obtain ⟨hm, hj⟩ := A.property.2.1 (ULift.up x) hx (ULift.up y) hy
     exact ⟨hm, fun w hw => @hj (ULift.up w) hw⟩
-  · apply (@ordConnected_def _ H.meetOrder.toPreorder _).2
+  · constructor
     intro x hx y hy z hz
-    exact @Set.OrdConnected.out _ (liftHyperlattice.{u} H).meetOrder.toPreorder A.val
-      A.property.2.2 (ULift.up x) hx (ULift.up y) hy (ULift.up z)
-      ⟨(liftMeetLE H _ _).mpr hz.1, (liftMeetLE H _ _).mpr hz.2⟩
+    letI := (liftHyperlattice.{u} H).meetOrder
+    change ULift.up z ∈ A.val
+    exact A.property.2.2.out
+      (show ULift.up x ∈ A.val from hx) (show ULift.up y ∈ A.val from hy)
+      ⟨(liftMeetLE.{u} H (ULift.up x) (ULift.up z)).mpr hz.1,
+        (liftMeetLE.{u} H (ULift.up z) (ULift.up y)).mpr hz.2⟩
 
-private theorem liftBirkhoffLE {α : Type} {H : StrongJoinHyperlattice α} (A B : CS H) :
+private theorem liftBirkhoffLE.{u} {α : Type}
+    {H : D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation.StrongJoinHyperlattice α}
+    (A B : D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation.CS H) :
     NayakBirkhoff.birkhoffLE (liftHyperlattice.{u} H) (liftCS A) (liftCS B) ↔
-      birkhoffLE H A B := by
+      D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation.birkhoffLE H A B := by
   constructor
   · intro h
     constructor
@@ -112,11 +122,13 @@ private theorem liftBirkhoffLE {α : Type} {H : StrongJoinHyperlattice α} (A B 
       obtain ⟨a, ha, hab⟩ := h.2 (show b.down ∈ B.val from hb)
       exact ⟨ULift.up a, ha, (liftMeetLE H _ _).mpr hab⟩
 
-private def liftOrderIso {α : Type} (H : StrongJoinHyperlattice α) :
-    letI := birkhoffOrder H
+private def liftOrderIso.{u} {α : Type}
+    (H : D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation.StrongJoinHyperlattice α) :
+    letI := D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation.birkhoffOrder H
     letI := NayakBirkhoff.birkhoffOrder (liftHyperlattice.{u} H)
-    CS H ≃o NayakBirkhoff.CS (liftHyperlattice.{u} H) := by
-  letI := birkhoffOrder H
+    D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation.CS H ≃o
+      NayakBirkhoff.CS (liftHyperlattice.{u} H) := by
+  letI := D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation.birkhoffOrder H
   letI := NayakBirkhoff.birkhoffOrder (liftHyperlattice.{u} H)
   exact
     { toEquiv :=
@@ -128,55 +140,52 @@ private def liftOrderIso {α : Type} (H : StrongJoinHyperlattice α) :
         intro A B
         exact liftBirkhoffLE A B }
 
-private theorem pullbackPairBounds {P : Type} {Q : Type u} [PartialOrder P] [PartialOrder Q]
-    (e : P ≃o Q) (X Y : P)
-    (h : (∃ M, IsGLB ({e X, e Y} : Set Q) M) ∧ (∃ J, IsLUB ({e X, e Y} : Set Q) J)) :
-    (∃ M, IsGLB ({X, Y} : Set P) M) ∧ (∃ J, IsLUB ({X, Y} : Set P) J) := by
-  have memPair (Z : P) : e Z ∈ ({e X, e Y} : Set Q) ↔ Z ∈ ({X, Y} : Set P) := by
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, e.injective.eq_iff]
-  have lower (W : P) : e W ∈ lowerBounds ({e X, e Y} : Set Q) ↔
-      W ∈ lowerBounds ({X, Y} : Set P) := by
-    constructor
-    · intro hW Z hZ
-      exact e.le_iff_le.mp (hW ((memPair Z).mpr hZ))
-    · intro hW Z hZ
-      obtain ⟨Z', rfl⟩ := e.surjective Z
-      exact e.le_iff_le.mpr (hW ((memPair Z').mp hZ))
-  have upper (W : P) : e W ∈ upperBounds ({e X, e Y} : Set Q) ↔
-      W ∈ upperBounds ({X, Y} : Set P) := by
-    constructor
-    · intro hW Z hZ
-      exact e.le_iff_le.mp (hW ((memPair Z).mpr hZ))
-    · intro hW Z hZ
-      obtain ⟨Z', rfl⟩ := e.surjective Z
-      exact e.le_iff_le.mpr (hW ((memPair Z').mp hZ))
-  obtain ⟨⟨M, hM⟩, ⟨J, hJ⟩⟩ := h
+private theorem memMappedPair.{u} {P : Type} {Q : Type u} [PartialOrder P] [PartialOrder Q]
+    (e : P ≃o Q) (X Y Z : P) :
+    e Z ∈ ({e X, e Y} : Set Q) ↔ Z ∈ ({X, Y} : Set P) := by
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, e.injective.eq_iff]
+
+private theorem pullbackPairGLB.{u} {P : Type} {Q : Type u} [PartialOrder P] [PartialOrder Q]
+    (e : P ≃o Q) (X Y : P) (M : Q) (hM : IsGLB ({e X, e Y} : Set Q) M) :
+    IsGLB ({X, Y} : Set P) (e.symm M) := by
   constructor
-  · refine ⟨e.symm M, ?_⟩
-    constructor
-    · exact (lower _).mp (by simpa only [e.apply_symm_apply] using hM.1)
-    · intro W hW
-      apply e.le_iff_le.mp
-      rw [e.apply_symm_apply]
-      exact hM.2 ((lower W).mpr hW)
-  · refine ⟨e.symm J, ?_⟩
-    constructor
-    · exact (upper _).mp (by simpa only [e.apply_symm_apply] using hJ.1)
-    · intro W hW
-      apply e.le_iff_le.mp
-      rw [e.apply_symm_apply]
-      exact hJ.2 ((upper W).mpr hW)
+  · intro Z hZ
+    apply e.le_iff_le.mp
+    rw [e.apply_symm_apply]
+    exact hM.1 ((memMappedPair e X Y Z).mpr hZ)
+  · intro W hW
+    apply e.le_iff_le.mp
+    rw [e.apply_symm_apply]
+    apply hM.2
+    intro Z hZ
+    obtain ⟨Z', rfl⟩ := e.surjective Z
+    exact e.le_iff_le.mpr (hW ((memMappedPair e X Y Z').mp hZ))
+
+private theorem pullbackPairLUB.{u} {P : Type} {Q : Type u} [PartialOrder P] [PartialOrder Q]
+    (e : P ≃o Q) (X Y : P) (J : Q) (hJ : IsLUB ({e X, e Y} : Set Q) J) :
+    IsLUB ({X, Y} : Set P) (e.symm J) := by
+  constructor
+  · intro Z hZ
+    apply e.le_iff_le.mp
+    rw [e.apply_symm_apply]
+    exact hJ.1 ((memMappedPair e X Y Z).mpr hZ)
+  · intro W hW
+    apply e.le_iff_le.mp
+    rw [e.apply_symm_apply]
+    apply hJ.2
+    intro Z hZ
+    obtain ⟨Z', rfl⟩ := e.surjective Z
+    exact e.le_iff_le.mpr (hW ((memMappedPair e X Y Z').mp hZ))
 
 /-- A positive conjecture at any carrier universe would imply the refuted `Type 0` claim. -/
-theorem _root_.wishpool_solution : ¬ wishpool_target_prop.{u} := by
+theorem wishpool_disproof.{u} : ¬ wishpool_target_prop.{u} := by
   intro h
   apply D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation.result
-  change claimAt.{0}
+  change D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation.claimAt.{0}
   intro α H
-  letI := birkhoffOrder H
+  letI := D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation.birkhoffOrder H
   letI := NayakBirkhoff.birkhoffOrder (liftHyperlattice.{u} H)
   intro X Y
   let e := liftOrderIso.{u} H
-  exact pullbackPairBounds e X Y (h (ULift.{u} α) (liftHyperlattice.{u} H) (e X) (e Y))
-
-end NayakBirkhoffBridge
+  obtain ⟨⟨M, hM⟩, ⟨J, hJ⟩⟩ := h (ULift.{u} α) (liftHyperlattice.{u} H) (e X) (e Y)
+  exact ⟨⟨e.symm M, pullbackPairGLB e X Y M hM⟩, ⟨e.symm J, pullbackPairLUB e X Y J hJ⟩⟩
