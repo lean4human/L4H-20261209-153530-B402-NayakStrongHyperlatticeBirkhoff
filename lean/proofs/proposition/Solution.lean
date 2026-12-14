@@ -176,7 +176,7 @@ private theorem pullbackPairLUB.{u} {P : Type} {Q : Type u} [PartialOrder P] [Pa
     exact e.le_iff_le.mpr (hW ((memMappedPair e X Y Z').mp hZ))
 
 /-- A positive conjecture at any carrier universe would imply the refuted `Type 0` claim. -/
-theorem wishpool_disproof.{u} : ¬ wishpool_target_prop.{u} := by
+private theorem disproveTarget.{u} : ¬ wishpool_target_prop.{u} := by
   intro h
   apply D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation.result
   change D5.S0.Certificates.Algebra.NayakStrongHyperlatticeRefutation.claimAt.{0}
@@ -187,3 +187,6 @@ theorem wishpool_disproof.{u} : ¬ wishpool_target_prop.{u} := by
   let e := liftOrderIso.{u} H
   obtain ⟨⟨M, hM⟩, ⟨J, hJ⟩⟩ := h (ULift.{u} α) (liftHyperlattice.{u} H) (e X) (e Y)
   exact ⟨⟨e.symm M, pullbackPairGLB e X Y M hM⟩, ⟨e.symm J, pullbackPairLUB e X Y J hJ⟩⟩
+
+theorem wishpool_disproof : ¬ wishpool_target_prop := by
+  exact disproveTarget
