@@ -72,12 +72,11 @@ private def liftCS.{u} {α : Type}
   · intro x hx y hy
     obtain ⟨hm, hj⟩ := A.property.2.1 x.down hx y.down hy
     exact ⟨hm, fun w hw => @hj w.down hw⟩
-  · constructor
+  · apply (@Set.ordConnected_def _ (liftHyperlattice.{u} H).meetOrder.toPreorder _).2
     intro x hx y hy z hz
-    letI := H.meetOrder
     change z.down ∈ A.val
-    exact A.property.2.2.out
-      (show x.down ∈ A.val from hx) (show y.down ∈ A.val from hy)
+    exact @Set.OrdConnected.out _ H.meetOrder.toPreorder A.val A.property.2.2
+      x.down hx y.down hy z.down
       ⟨(liftMeetLE H x z).mp hz.1, (liftMeetLE H z y).mp hz.2⟩
 
 private def lowerCS.{u} {α : Type}
@@ -90,12 +89,11 @@ private def lowerCS.{u} {α : Type}
   · intro x hx y hy
     obtain ⟨hm, hj⟩ := A.property.2.1 (ULift.up x) hx (ULift.up y) hy
     exact ⟨hm, fun w hw => @hj (ULift.up w) hw⟩
-  · constructor
+  · apply (@Set.ordConnected_def _ H.meetOrder.toPreorder _).2
     intro x hx y hy z hz
-    letI := (liftHyperlattice.{u} H).meetOrder
     change ULift.up z ∈ A.val
-    exact A.property.2.2.out
-      (show ULift.up x ∈ A.val from hx) (show ULift.up y ∈ A.val from hy)
+    exact @Set.OrdConnected.out _ (liftHyperlattice.{u} H).meetOrder.toPreorder A.val
+      A.property.2.2 (ULift.up x) hx (ULift.up y) hy (ULift.up z)
       ⟨(liftMeetLE.{u} H (ULift.up x) (ULift.up z)).mpr hz.1,
         (liftMeetLE.{u} H (ULift.up z) (ULift.up y)).mpr hz.2⟩
 
